@@ -204,7 +204,7 @@ static void log_to_file_without_console(void) {
 
 // The recompiled game code is built for x86-64-v3 (Makefile GENARCH: AVX2, FMA, BMI2): say so instead of crashing
 // with an illegal instruction on an older CPU.
-static void require_avx2(void) {
+static void require_cpu(void) {
     __builtin_cpu_init();
     if (__builtin_cpu_supports("sse4.2")) return;
     MessageBoxA(NULL, RT_APP_NAME " needs a CPU with SSE4.2.",
