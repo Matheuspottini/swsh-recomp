@@ -32,12 +32,12 @@ jobs:
             mingw-w64-ucrt-x86_64-nasm
             mingw-w64-ucrt-x86_64-python
 
-      - name: Compilar Runtime e Preparar Pacote
+      - name: Compilar Runtime e Preparar Pacote Leve
         run: |
           make -j4 build/lasrecomp.exe
           mkdir -p pacote_final
           cp build/lasrecomp.exe pacote_final/
-          cp -r /ucrt64/bin/*.dll pacote_final/
+          ldd build/lasrecomp.exe | grep -i '/ucrt64/bin/' | awk '{print $3}' | xargs -I {} cp {} pacote_final/
           cp -r tools docs README.md Makefile pacote_final/ 2>/dev/null || true
 
       - name: Upload Build
@@ -45,3 +45,4 @@ jobs:
         with:
           name: SwShRecomp-IvyBridge
           path: pacote_final/
+          compression-level: 9
