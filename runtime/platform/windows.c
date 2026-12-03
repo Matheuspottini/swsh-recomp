@@ -211,7 +211,6 @@ static void require_avx2(void) {
                 RT_APP_NAME, MB_ICONERROR | MB_OK);
     ExitProcess(1);
 }
-}
 
 // Fatal error (rt_fatal_trace): the last FATAL / exception line of the log in a message box, when there is no console.
 void plat_fatal_notice(void) {
