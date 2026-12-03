@@ -54,6 +54,9 @@ jobs:
           python -m venv .venv --system-site-packages
           if [ -f requirements.txt ]; then .venv/bin/pip install --only-binary=:all: -r requirements.txt || true; fi
           make gen-helper
+          mkdir -p build/lasgen/_internal/unicorn/lib
+          find /ucrt64 -iname "*unicorn*.dll" -exec cp -f {} build/lasgen/_internal/ \; 2>/dev/null || true
+          find /ucrt64 -iname "*unicorn*.dll" -exec cp -f {} build/lasgen/_internal/unicorn/lib/ \; 2>/dev/null || true
           bash tools/fetch_zig.sh
 
       - name: Gerar Release Oficial (make dist)
