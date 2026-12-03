@@ -34,13 +34,16 @@ jobs:
             mingw-w64-ucrt-x86_64-python
             mingw-w64-ucrt-x86_64-python-pip
             mingw-w64-ucrt-x86_64-pyinstaller
+            mingw-w64-ucrt-x86_64-python-unicorn
+            mingw-w64-ucrt-x86_64-python-capstone
+            mingw-w64-ucrt-x86_64-python-pyelftools
+            mingw-w64-ucrt-x86_64-python-zstandard
 
       - name: Preparar Dependencias, Gerador e Zig
         run: |
           make deps-windows
           python -m venv .venv --system-site-packages
-          if [ -f requirements.txt ]; then .venv/bin/pip install -r requirements.txt || .venv/Scripts/pip install -r requirements.txt; fi
-          .venv/bin/pip install unicorn capstone pyelftools zstandard || .venv/Scripts/pip install unicorn capstone pyelftools zstandard
+          if [ -f requirements.txt ]; then .venv/bin/pip install --only-binary=:all: -r requirements.txt || true; fi
           make gen-helper
           bash tools/fetch_zig.sh
 
