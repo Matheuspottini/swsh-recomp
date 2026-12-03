@@ -38,6 +38,7 @@ jobs:
       - name: Preparar Dependencias, Gerador e Zig
         run: |
           make deps-windows
+          python -m venv .venv --system-site-packages
           make gen-helper
           bash tools/fetch_zig.sh
 
