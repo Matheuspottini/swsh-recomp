@@ -1,4 +1,4 @@
-name: Build SwSh Recomp Windows_FV
+name: Build SwSh Recomp Windows-TFV
 
 on:
   workflow_dispatch:
@@ -6,14 +6,24 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-    defaults:
-      run:
-        shell: msys2 {0}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Setup Python Nativo Windows
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar Pacotes PyInstaller Nativos
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python.exe -m pip install --upgrade pip
+          if (Test-Path requirements.txt) { .venv\Scripts\pip.exe install -r requirements.txt }
+          .venv\Scripts\pip.exe install pyinstaller unicorn capstone pyelftools zstandard
 
       - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
@@ -37,48 +47,34 @@ jobs:
             mingw-w64-ucrt-x86_64-vulkan-loader
             mingw-w64-ucrt-x86_64-vulkan-memory-allocator
             mingw-w64-ucrt-x86_64-shaderc
-            mingw-w64-ucrt-x86_64-python
-            mingw-w64-ucrt-x86_64-python-pip
-            mingw-w64-ucrt-x86_64-pyinstaller
-            mingw-w64-ucrt-x86_64-python-unicorn
-            mingw-w64-ucrt-x86_64-python-capstone
-            mingw-w64-ucrt-x86_64-python-pyelftools
-            mingw-w64-ucrt-x86_64-python-zstandard
 
       - name: Blindar Runtime contra AVX2 no Zig
+        shell: msys2 {0}
         run: |
           find runtime -type f \( -name "*.c" -o -name "*.h" \) -exec sed -i 's/x86-64-v3/ivybridge/g; s/x86_64_v3/ivybridge/g' {} +
 
       - name: Preparar Dependencias, Gerador e Zig
+        shell: msys2 {0}
         run: |
           make deps-windows
           mkdir -p build/deps-win/include build/deps-win/lib
           cp -rn /ucrt64/include/* build/deps-win/include/
           cp -rn /ucrt64/lib/* build/deps-win/lib/ 2>/dev/null || true
-          python -m venv .venv --system-site-packages
-          if [ -f requirements.txt ]; then .venv/bin/pip install --only-binary=:all: -r requirements.txt || true; fi
           make gen-helper
-          UC_DLL=$(find /ucrt64 -iname "*unicorn*.dll" | head -n 1)
-          CS_DLL=$(find /ucrt64 -iname "*capstone*.dll" | head -n 1)
-          for dir in $(find build -type d -name "_internal"); do
-            mkdir -p "$dir/unicorn/lib" "$dir/capstone/lib"
-            if [ -n "$UC_DLL" ]; then
-              cp -f "$UC_DLL" "$dir/"
-              cp -f "$UC_DLL" "$dir/unicorn.dll"
-              cp -f "$UC_DLL" "$dir/unicorn/lib/unicorn.dll"
-            fi
-            if [ -n "$CS_DLL" ]; then
-              cp -f "$CS_DLL" "$dir/"
-              cp -f "$CS_DLL" "$dir/capstone.dll"
-              cp -f "$CS_DLL" "$dir/capstone/lib/capstone.dll"
-            fi
-          done
           bash tools/fetch_zig.sh
 
-      - name: Testar Gerador e Gerar Release Oficial
+      - name: Testar Gerador no Windows Puro
+        shell: pwsh
         run: |
-          LASGEN_EXE=$(find build -name "lasgen.exe" | head -n 1)
-          if [ -n "$LASGEN_EXE" ]; then "$LASGEN_EXE" --help || true; fi
+          $exe = Get-ChildItem -Path build -Filter "lasgen.exe" -Recurse | Select-Object -First 1
+          if ($exe) {
+            Write-Host "Testando: $($exe.FullName)"
+            & $exe.FullName --help
+          }
+
+      - name: Gerar Release Oficial (make dist)
+        shell: msys2 {0}
+        run: |
           make -j4 dist
 
       - name: Upload Build Oficial
