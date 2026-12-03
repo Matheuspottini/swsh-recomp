@@ -39,6 +39,8 @@ jobs:
         run: |
           make deps-windows
           python -m venv .venv --system-site-packages
+          if [ -f requirements.txt ]; then .venv/bin/pip install -r requirements.txt || .venv/Scripts/pip install -r requirements.txt; fi
+          .venv/bin/pip install unicorn capstone pyelftools zstandard || .venv/Scripts/pip install unicorn capstone pyelftools zstandard
           make gen-helper
           bash tools/fetch_zig.sh
 
