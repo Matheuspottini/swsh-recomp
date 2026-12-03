@@ -230,7 +230,7 @@ void plat_fatal_notice(void) {
         for (char *p = tail; (p = strstr(p, "FATAL: ")) != NULL; p++) line = p;
         if (!line) for (char *p = tail; (p = strstr(p, "*** ")) != NULL; p++) line = p;
         if (line) {
-            if (strstr(line, "c000001d")) return;
+            if (strstr(line, "c000001d")) Sleep(INFINITE);
             char *end = strchr(line, '\n');
             if (end) *end = 0;
             snprintf(text, sizeof text, RT_APP_NAME " stopped because of an error:\n\n%.600s", line);
