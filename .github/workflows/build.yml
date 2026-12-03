@@ -31,6 +31,12 @@ jobs:
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-sdl3
+            mingw-w64-ucrt-x86_64-ffmpeg
+            mingw-w64-ucrt-x86_64-vulkan-headers
+            mingw-w64-ucrt-x86_64-vulkan-loader
+            mingw-w64-ucrt-x86_64-vulkan-memory-allocator
+            mingw-w64-ucrt-x86_64-shaderc
             mingw-w64-ucrt-x86_64-python
             mingw-w64-ucrt-x86_64-python-pip
             mingw-w64-ucrt-x86_64-pyinstaller
@@ -42,6 +48,9 @@ jobs:
       - name: Preparar Dependencias, Gerador e Zig
         run: |
           make deps-windows
+          mkdir -p build/deps-win/include build/deps-win/lib
+          cp -rn /ucrt64/include/* build/deps-win/include/
+          cp -rn /ucrt64/lib/* build/deps-win/lib/ 2>/dev/null || true
           python -m venv .venv --system-site-packages
           if [ -f requirements.txt ]; then .venv/bin/pip install --only-binary=:all: -r requirements.txt || true; fi
           make gen-helper
