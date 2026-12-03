@@ -23,7 +23,7 @@ jobs:
           python -m venv .venv
           .venv\Scripts\python.exe -m pip install --upgrade pip
           if (Test-Path requirements.txt) { .venv\Scripts\pip.exe install -r requirements.txt }
-          .venv\Scripts\pip.exe install pyinstaller unicorn capstone pyelftools zstandard
+          .venv\Scripts\pip.exe install pyinstaller unicorn capstone pyelftools zstandard lz4
 
       - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
@@ -80,5 +80,5 @@ jobs:
       - name: Upload Build Oficial
         uses: actions/upload-artifact@v4
         with:
-          name: SwShRecomp-IvyBridge-Dist
+          name: SwShRecomp-IvyBridge-Dist-TFV
           path: build/dist/*.zip
