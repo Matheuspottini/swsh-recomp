@@ -21,7 +21,6 @@ jobs:
           path-type: inherit
           install: >-
             make
-            zip
             mingw-w64-ucrt-x86_64-clang
             mingw-w64-ucrt-x86_64-lld
             mingw-w64-ucrt-x86_64-sdl3
@@ -33,13 +32,16 @@ jobs:
             mingw-w64-ucrt-x86_64-nasm
             mingw-w64-ucrt-x86_64-python
 
-      - name: Compilar Runtime e Pacote
+      - name: Compilar Runtime e Preparar Pacote
         run: |
           make -j4 build/lasrecomp.exe
-          make jogo
+          mkdir -p pacote_final
+          cp build/lasrecomp.exe pacote_final/
+          cp -r /ucrt64/bin/*.dll pacote_final/
+          cp -r tools docs README.md Makefile pacote_final/ 2>/dev/null || true
 
       - name: Upload Build
         uses: actions/upload-artifact@v4
         with:
           name: SwShRecomp-IvyBridge
-          path: build/jogo/
+          path: pacote_final/
