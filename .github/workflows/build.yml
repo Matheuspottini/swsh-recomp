@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
@@ -21,28 +23,30 @@ jobs:
           path-type: inherit
           install: >-
             make
+            zip
+            unzip
+            curl
             mingw-w64-ucrt-x86_64-clang
             mingw-w64-ucrt-x86_64-lld
-            mingw-w64-ucrt-x86_64-sdl3
-            mingw-w64-ucrt-x86_64-ffmpeg
-            mingw-w64-ucrt-x86_64-vulkan-headers
-            mingw-w64-ucrt-x86_64-vulkan-loader
-            mingw-w64-ucrt-x86_64-vulkan-memory-allocator
-            mingw-w64-ucrt-x86_64-shaderc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-nasm
             mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-pip
+            mingw-w64-ucrt-x86_64-pyinstaller
 
-      - name: Compilar Runtime e Preparar Pacote Leve
+      - name: Preparar Dependencias, Gerador e Zig
         run: |
-          make -j4 build/lasrecomp.exe
-          mkdir -p pacote_final
-          cp build/lasrecomp.exe pacote_final/
-          ldd build/lasrecomp.exe | grep -i '/ucrt64/bin/' | awk '{print $3}' | xargs -I {} cp {} pacote_final/
-          cp -r tools docs README.md Makefile pacote_final/ 2>/dev/null || true
+          make deps-windows
+          make gen-helper
+          bash tools/fetch_zig.sh
 
-      - name: Upload Build
+      - name: Gerar Release Oficial (make dist)
+        run: |
+          make -j4 dist
+
+      - name: Upload Build Oficial
         uses: actions/upload-artifact@v4
         with:
-          name: SwShRecomp-IvyBridge
-          path: pacote_final/
-          compression-level: 9
+          name: SwShRecomp-IvyBridge-Dist
+          path: build/dist/*.zip
